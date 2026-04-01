@@ -1,0 +1,34 @@
+services:
+  # 1. BASE DE DATOS: MySQL
+  db:
+    image: mysql:8.0
+    restart: always
+    environment:
+      MYSQL_DATABASE: estadocamaras_db
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+
+  # 2. BACKEND: Java 21
+  backend:
+    build: ./estadocamaras
+    restart: always
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://db:3306/estadocamaras_db?serverTimezone=UTC
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=root
+      - GMAIL_USER=${GMAIL_USER}
+      - GMAIL_PASS=${GMAIL_PASS}
+
+  # 3. FRONTEND: React + Nginx
+  frontend:
+    build: ./frontend-camaras
+    restart: always
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
